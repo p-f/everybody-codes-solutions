@@ -1,23 +1,13 @@
 #include <errno.h>
 #include <stdio.h>
 
-static const char *INFILE1 = "01-part1.txt";
-static const char *INFILE2 = "01-part2.txt";
+static const char *FILES[] = {
+  "01-part1.txt",
+  "01-part2.txt",
+  "01-part3.txt"
+};
 
-int part1(char *data) {
-  int res = 0;
-  char c;
-  for (int i = 0; c = data[i]; i++) {
-    if (c == 'B') {
-      res++;
-    } else if (c == 'C') {
-      res += 3;
-    }
-  }
-  return res;
-}
-
-static int score2(char c) {
+static int score3(char c) {
   switch (c) {
     case 'A': return 0;
     case 'B': return 1;
@@ -27,45 +17,37 @@ static int score2(char c) {
   }
 }
 
-int part2(char *data) {
+int potions_needed(char *data, int groupSize) {
   int res = 0;
-  char c;
-  for (int i = 0; c = data[i]; i += 2) {
-    int s1 = score2(c);
-    int s2 = score2(data[i + 1]);
-    if (s1 != -1) {
-      res += s1;
-      if (s2 != -1) {
-        res += s2 + 2;
+  for (int i = 0; data[i]; i += groupSize) {
+    int inGroup = 0;
+    for (int g = 0; g < groupSize; g++) {
+      int sc = score3(data[i + g]);
+      if (sc != -1) {
+        res += sc;
+        inGroup++;
       }
-    } else if (s2 != -1) {
-      res += s2;
+    }
+    if (inGroup == 2) {
+      res += 2;
+    } else if (inGroup == 3) {
+      res += 6;
     }
   }
   return res;
 }
 
 int main() {
-  FILE *input = fopen(INFILE1, "r");
-  if (!input) {
-    return errno;
-  }
+  FILE *input;
   char buff[10240];
-  fgets(buff, 10240, input);
-  if (errno) {
-    return errno;
+  for (int part = 1; part <= 3; part++) {
+    input = fopen(FILES[part - 1], "r");
+    if (!input) return errno;
+    fgets(buff, 10240, input);
+    if (errno) return errno;
+    fclose(input);
+    if (errno) return errno;
+    printf("Part %d: %d\n", part, potions_needed(buff, part));
   }
-  fclose(input);
-  if (errno) {
-    return errno;
-  }
-  printf("Part 1: %d\n", part1(buff));
-  input = fopen(INFILE2, "r");
-  if (!input) return errno;
-  fgets(buff, 10240, input);
-  if (errno) return errno;
-  fclose(input);
-  if (errno) return errno;
-  printf("Part 2: %d\n", part2(buff));
   return 0;
 }
