@@ -1,4 +1,5 @@
 #include <errno.h>
+#include <stdbool.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -78,7 +79,40 @@ int dig_round(const int rows, const int cols, int **depths) {
   return digs;
 }
 
-int part1(const char *restrict file) {
+int dig_round_diag(const int rows, const int cols, int **depths) {
+  int digs = 0;
+  for (int r = 0; r < rows; r++) {
+    for (int c = 0; c < cols; c++) {
+      int d = depths[r][c];
+      if (d == 0) continue;
+      bool can_dig = true;
+      for (int rr = r - 1; rr <= r + 1; rr++) {
+        for (int cc = c - 1; cc <= c + 1; cc++) {
+          int n_depth = (rr < 0 || cc < 0 || rr >= rows || cc >= cols) ? 0 : depths[rr][cc];
+          if (d != n_depth && d != (n_depth - 1)) {
+            can_dig = false;
+          }
+        }
+      }
+      if (can_dig) {
+        depths[r][c]++;
+        digs++;
+      }
+      after_dig:
+    }
+  }
+  // printf("Digs: %d\n", digs);
+  // for (int r = 0; r < rows; r++) {
+  //   for (int c = 0; c < cols; c++) {
+  //     printf("%d", depths[r][c]);
+  //   }
+  //   puts("");
+  // }
+  // puts("");
+  return digs;
+}
+
+int do_digs(const char *restrict file, bool allow_diag) {
   Field *f = read_field(file);
   if (!f) return errno;
   int **depths = malloc(sizeof(int *) * f->rows);
@@ -86,8 +120,11 @@ int part1(const char *restrict file) {
     depths[r] = calloc(f->cols, sizeof(int));
   }
   int dig_total = dig_init(f, depths);
+  // printf("Init: %d\n", dig_total);
   for (;;) {
-    int dig_cur = dig_round(f->rows, f->cols, depths);
+    int dig_cur = allow_diag
+      ? dig_round_diag(f->rows, f->cols, depths)
+      : dig_round(f->rows, f->cols, depths);
     if (dig_cur) {
       dig_total += dig_cur;
     } else {
@@ -100,10 +137,13 @@ int part1(const char *restrict file) {
 
 int main() {
   printf("Part 1: ");
-  int e1 = part1("03-part1.txt");
+  int e1 = do_digs("03-part1.txt", false);
   if (e1) return e1;
   printf("Part 2: ");
-  int e2 = part1("03-part2.txt");
+  int e2 = do_digs("03-part2.txt", false);
   if (e2) return e2;
+  printf("Part 3: ");
+  int e3 = do_digs("03-part3.txt", true);
+  if (e3) return e3;
   return 0;
 }
