@@ -78,8 +78,8 @@ int dig_round(const int rows, const int cols, int **depths) {
   return digs;
 }
 
-int part1() {
-  Field *f = read_field("03-part1.txt");
+int part1(const char *restrict file) {
+  Field *f = read_field(file);
   if (!f) return errno;
   int **depths = malloc(sizeof(int *) * f->rows);
   for (int r = 0; r < f->rows; r++) {
@@ -94,11 +94,16 @@ int part1() {
       break;
     }
   }
-  printf("Part 1: %d\n", dig_total);
+  printf("%d\n", dig_total);
+  return 0;
 }
 
 int main() {
-  int e1 = part1();
+  printf("Part 1: ");
+  int e1 = part1("03-part1.txt");
   if (e1) return e1;
+  printf("Part 2: ");
+  int e2 = part1("03-part2.txt");
+  if (e2) return e2;
   return 0;
 }
